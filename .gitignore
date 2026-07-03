@@ -14,6 +14,9 @@ backend/chroma_db/
 # 데이터베이스 파일
 *.db
 
+# preprocess.py 실행 시 재생성되는 산출물 (원본 데이터는 jobs.csv)
+backend/data/rag_documents.json
+
 # 프론트엔드 패키지 폴더 (용량이 매우 크므로 업로드 제외)
 node_modules/
 dist/
