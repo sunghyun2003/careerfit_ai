@@ -1,8 +1,10 @@
 # 환경변수 — API Key 포함. 절대 GitHub에 올리지 않는다.
 .env
+backend/.env
 
 # Python 실행 중 생기는 임시 파일들
 __pycache__/
+pycache/
 *.pyc
 *.pyo
 .venv/
@@ -24,3 +26,8 @@ dist/
 # 운영체제가 자동으로 만드는 파일
 .DS_Store
 Thumbs.db
+
+# Continue local config - may contain API keys
+.continue/config.yaml
+.continue/*.yaml
+.continue/*.json

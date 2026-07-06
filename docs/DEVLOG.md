@@ -19,3 +19,11 @@
 - 전처리 파이프라인(preprocess.py): 결측치 확인·처리 → 중복 제거 → 스킬 표준화(대소문자·동의어 통일) → 18건을 15건으로 정제
 - SQLite 저장: careerfit.db의 jobs 테이블에 15행 저장 및 검증 쿼리(직무별 집계, 스킬 검색) 확인
 - RAG 문서 변환: 공고를 자연어 문장으로 변환해 rag_documents.json 15건 생성 (4일차 ChromaDB 입력용)
+
+## 🚀 4일차: RAG 연동 및 React UI 구축 (2026-07-06)
+- ChromaDB 벡터 검색(rag_service.py): 질의 시 유사 공고 상위 3건 검색, 컬렉션 자동 적재(backend/chroma_db 영속화)
+- /analyze RAG 전환: 검색 결과를 프롬프트 근거로 주입하고 실제 출처(sources) 반환, 할루시네이션 방지 규칙 적용
+- 멀티 LLM 프로바이더(llm_service.py 재작성): LLM_MODEL 환경변수로 Gemini/Mistral/HuggingFace/Ollama 전환, ollama_service.py는 통합 후 삭제
+- 전처리 보강: 마감일 정규화(YYYY-MM-DD), 기업 유형 분류(company_type) 메타데이터 추가
+- React UI(React 19 + Vite + Tailwind): 입력 폼 → 분석 결과 카드 + 출처 카드, 로딩·에러 처리
+- 모델 벤치마크 프레임 작성(docs/MODEL_BENCHMARK.md): 평가 기준·테스트 질문 셋 정의

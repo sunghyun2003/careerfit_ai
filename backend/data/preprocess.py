@@ -5,7 +5,7 @@ import pandas as pd
 import sqlite3
 import json
 import os
-import sqlite3
+from datetime import datetime
 
 # ─── 1. 파일 경로 설정 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -126,6 +126,50 @@ def normalize_skills(skills_str: str) -> str:
         normalized.append(SKILL_NORMALIZATION.get(lower, skill))
     return ", ".join(normalized)
 
+# ─── 7-1. 마감일 정규화 함수
+def normalize_deadline(raw) -> str:
+    """
+    마감일을 'YYYY-MM-DD'로 정규화합니다.
+    입력: "2026-09-15" / "26.09.10" / NaN
+    출력: "2026-09-15" / "2026-09-10" / "unknown"
+    """
+    # str() 변환 전에 결측을 먼저 검사해야 NaN이 "nan" 문자열로 새지 않습니다
+    if pd.isna(raw) or not str(raw).strip():
+        return "unknown"
+    raw = str(raw).strip()
+    for fmt in ("%Y-%m-%d", "%y.%m.%d"):
+        try:
+            return datetime.strptime(raw, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return "unknown"
+
+# ─── 7-2. 회사 유형 분류
+COMPANY_TYPE_KEYWORDS = {
+    "스타트업": "startup",
+    "공기업": "public",
+    "공사": "public",
+    "공단": "public",
+}
+# 이름만으로 판단할 수 없는 회사는 여기에 정확 일치로 개별 지정
+COMPANY_TYPE_OVERRIDES = {
+    # 예: "금융서비스B": "enterprise",
+}
+
+def classify_company_type(company: str) -> str:
+    """
+    회사명으로 유형을 분류합니다: startup | enterprise | public | unknown
+    확인할 수 없으면 unknown (틀린 확정 라벨보다 정직한 미상)
+    """
+    if not company:
+        return "unknown"
+    if company in COMPANY_TYPE_OVERRIDES:
+        return COMPANY_TYPE_OVERRIDES[company]
+    for keyword, ctype in COMPANY_TYPE_KEYWORDS.items():
+        if keyword in company:
+            return ctype
+    return "unknown"
+
 # ─── 8. 스킬 키워드 표준화 함수
 def standardize_skills(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -213,13 +257,19 @@ def convert_to_rag_documents(df: pd.DataFrame) -> list:
             f"업무 내용: {row.get('description', '정보 없음')}"
         )
         # metadata: 검색 결과를 필터링하거나 출처를 표시할 때 사용합니다
+        # first_saved_date(최초 저장일)는 여기가 아니라 ChromaDB 적재 단계에서
+        # 기존 값을 승계하는 방식으로 넣습니다 — preprocess는 재실행마다 날짜가 갱신되므로
+        deadline = normalize_deadline(row.get("deadline"))
+        company = str(row.get("company", ""))
         metadata = {
             "id": str(row.get("id", "")),
-            "company": str(row.get("company", "")),
+            "company": company,
             "title": str(row.get("title", "")),
             "job_type": str(row.get("job_type", "")),
-            "deadline": str(row.get("deadline", "")),
-            "source": "jobs.csv"
+            "deadline": deadline,
+            "source": "jobs.csv",
+            "deadline_month": deadline[:7] if deadline != "unknown" else "unknown",
+            "company_type": classify_company_type(company),
         }
         documents.append({
             "text": doc_text,
