@@ -28,9 +28,12 @@
 - React UI(React 19 + Vite + Tailwind): 입력 폼 → 분석 결과 카드 + 출처 카드, 로딩·에러 처리
 - 모델 벤치마크 프레임 작성(docs/MODEL_BENCHMARK.md): 평가 기준·테스트 질문 셋 정의
 
-## 🚀 5일차: Docker 컨테이너화 (2026-07-07, 진행 중)
-- 백엔드 Dockerfile 작성: python:3.11-slim 기반, requirements 선복사로 레이어 캐시 최적화, uvicorn 실행(EXPOSE 8000)
+## 🚀 5일차: Docker 컨테이너화 및 Render 배포 준비 (2026-07-07, 진행 중)
+- 백엔드 Dockerfile: python:3.11-slim 기반, requirements 선복사로 레이어 캐시 최적화, uvicorn 실행(EXPOSE 8000), 빌드·/health 검증 완료
+- 빌드 시점 자동화: `RUN preprocess.py`로 RAG 문서를 이미지 안에서 생성(gitignore 산출물 누락 문제 해결), ChromaDB 웜업(임베딩 모델 79MB 다운로드 + 문서 적재)으로 Render 슬립 후 콜드스타트 제거
 - .dockerignore 구성: venv·.env·chroma_db 제외 — API 키와 대용량 파일이 이미지에 들어가지 않도록 차단
-- compose.yaml, README.Docker.md 생성 (docker init 기반)
+- 프론트엔드 Dockerfile: node:22-alpine 멀티스테이지 빌드 → nginx:alpine 정적 서빙(Render 기본 PORT 10000), SPA 새로고침 404 방지(try_files)
+- 배포 설정 정비: CORS를 FRONTEND_ORIGINS 환경변수로 전환(기본 localhost 5173·3000), 백엔드 주소 모듈화(frontend/src/api.js, VITE_API_BASE_URL), backend/·frontend/ .env.example 분리
+- Render 프론트엔드 배포 가이드 작성(docs/render-frontend-deploy.md)
 - requirements.txt 정리: tokenizers(ChromaDB 버전 충돌 해결), requests-oauthlib 추가
-- 남은 작업: compose에 env_file 주입, 컨테이너 빌드·/health 검증, 배포 및 데모 URL 연결
+- 남은 작업: compose에 env_file 주입, Render 배포·데모 URL 연결, README 최종화, 발표 준비
