@@ -22,7 +22,7 @@
 | 임베딩·벡터 검색 | ChromaDB (기본 임베딩 all-MiniLM-L6-v2) |
 | 데이터 | Pandas, SQLite |
 | 프론트엔드 | React 19, Vite, Tailwind CSS |
-| 실행 환경 | Docker (5일차 예정) |
+| 실행 환경 | Docker (백엔드 컨테이너화 진행 중) |
 
 ## AI 모델
 | 용도 | 모델 |
@@ -40,6 +40,7 @@ careerfit_ai/
 ├── backend/
 │   ├── main.py           # FastAPI 앱 진입점
 │   ├── requirements.txt
+│   ├── Dockerfile        # 백엔드 컨테이너 이미지 (+ compose.yaml, .dockerignore)
 │   ├── chroma_db/        # (생성됨) ChromaDB 벡터 저장소
 │   ├── routers/          # health, jobs, analyze 엔드포인트
 │   ├── services/         # llm_service(멀티 LLM 호출·프롬프트), rag_service(ChromaDB 검색)
@@ -96,6 +97,22 @@ npm run dev                     # http://localhost:5173
 ```
 - 반드시 **5173 포트**로 떠야 합니다 — 백엔드 CORS가 `http://localhost:5173`만 허용
 
+### Docker로 실행 (백엔드, 구축 중)
+```powershell
+cd careerfit_ai/backend
+
+# 1. RAG 문서 생성 — 반드시 빌드 전에 실행 (산출물이 이미지에 복사됨)
+$env:PYTHONUTF8 = "1"
+python data\preprocess.py
+
+# 2. 이미지 빌드 & 실행 (.env의 키를 컨테이너에 주입)
+docker build -t careerfit-backend .
+docker run --env-file .env -p 8000:8000 careerfit-backend
+```
+- `docker compose up --build`도 가능하지만, 현재 compose.yaml은 환경변수를 주입하지 않아 LLM 호출이 되지 않습니다 (`env_file` 추가 예정)
+- 컨테이너의 첫 `/analyze` 호출 시 임베딩 모델(~80MB)을 새로 다운로드합니다 (인터넷 필요)
+- 프론트엔드는 컨테이너에 포함되지 않으므로 터미널 2 방법으로 별도 실행
+
 ## 환경변수 설정
 백엔드: `backend/.env`에 설정합니다. (`.env`는 절대 커밋하지 않습니다)
 
@@ -136,7 +153,7 @@ npm run dev                     # http://localhost:5173
 - [x] 2일차: FastAPI 서버 구축 및 Gemini API 연결
 - [x] 3일차: 데이터 파이프라인 구축 (CSV 전처리 → SQLite 저장 → RAG 문서 변환)
 - [x] 4일차: ChromaDB 검색 + RAG 기반 /analyze + React UI
-- [ ] 5일차: Docker + 포트폴리오 완성
+- [ ] 5일차: Docker + 포트폴리오 완성 ← 진행 중 (백엔드 Dockerfile·compose 작성 완료)
 
 > 일차별 상세 개발 일지는 [docs/DEVLOG.md](docs/DEVLOG.md) 참고
 
@@ -153,6 +170,9 @@ npm run dev                     # http://localhost:5173
 | preprocess.py 실행 시 `UnicodeEncodeError: 'cp949' codec ...` | 한글 Windows 콘솔 인코딩 문제 → `$env:PYTHONUTF8="1"` 설정 후 실행 |
 | jobs.csv 수정이 반영 안 됨 | 공고는 서버 시작 시 1회 로드 → 서버 재시작 필요 |
 | `GET /jobs` 500 에러 (알려진 이슈) | 서버가 정제 전 원본 CSV를 직접 읽어 결측 deadline이 JSON 변환에 실패 → 추후 수정 예정 (RAG 분석 경로 `/analyze`는 정상) |
+| 컨테이너에서 `/analyze` 호출 시 `FileNotFoundError: rag_documents.json` | 빌드 전에 `python data\preprocess.py`를 실행하지 않음 → 산출물 생성 후 이미지 재빌드 |
+| 컨테이너 답변이 `[오류] GEMINI_API_KEY가 .env에 없습니다` | 컨테이너에 환경변수 미주입 → `docker run --env-file .env ...`로 실행 |
+| 컨테이너에서 `LLM_MODEL=ollama:...` 연결 실패 | 컨테이너 안의 localhost는 컨테이너 자신 → `OLLAMA_BASE_URL=http://host.docker.internal:11434` 설정 |
 
 ## 향후 계획
 - 이력서 PDF 자동 분석
