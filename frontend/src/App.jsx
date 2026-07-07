@@ -2,9 +2,7 @@ import { useState } from "react";
 import InputForm from "./components/InputForm";
 import ResultCard from "./components/ResultCard";
 import SourceCard from "./components/SourceCard";
-
-const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
-// ⚠️ API Key는 절대 여기에 넣지 않습니다 (VITE_ 환경변수도 번들에 공개되므로 주소만)
+import { API_BASE_URL } from "./api";
 
 function App() {
   const [result, setResult] = useState(null);
@@ -17,7 +15,7 @@ function App() {
     setResult(null);
 
     try {
-      const response = await fetch(`${API_BASE}/analyze`, {
+      const response = await fetch(`${API_BASE_URL}/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

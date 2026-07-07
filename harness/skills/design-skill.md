@@ -82,7 +82,7 @@ App (src/App.jsx)
 | no sources | 결과는 있으나 sources 빈 배열 | InputForm + ResultCard + **"참고한 공고 데이터가 없습니다" 안내** (App이 렌더 — 출처 없음을 숨기지 않는다) |
 
 **App** — 서버 상태의 유일한 소유자 (`result`, `isLoading`, `error`). API 호출(fetch)은 App에만 존재한다.
-- API 주소: `const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000"`
+- API 주소: `frontend/src/api.js`의 `API_BASE_URL`을 import해서 쓴다 (환경변수 `VITE_API_BASE_URL`, 기본값 `http://localhost:8000`) — 컴포넌트에서 주소를 하드코딩하지 않는다
 - **백엔드 계약**: `/analyze`는 실패 시에도 HTTP 200으로 `answer`가 `"[오류]"` 또는 `"[API 한도 초과]"`로 시작하는 문자열을 반환할 수 있다. `setResult(data)` 호출 **전에** `data.answer`의 프리픽스를 검사해, 해당하면 `setResult` 대신 아래 매핑 표의 문구로 `setError`를 호출한다 (원문은 `console.error`로만).
 - **에러 문구 매핑 표** (화면에는 항상 이 문구만, 원시 메시지 금지):
 

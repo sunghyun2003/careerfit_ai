@@ -1,6 +1,10 @@
 # 환경변수 — API Key 포함. 절대 GitHub에 올리지 않는다.
 .env
 backend/.env
+.env.*
+# 단, 예시 템플릿은 올려도 된다 (실제 키 없음)
+!.env.example
+!.env.production.example
 
 # Python 실행 중 생기는 임시 파일들
 __pycache__/
