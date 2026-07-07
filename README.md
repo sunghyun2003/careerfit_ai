@@ -4,7 +4,9 @@
 취업을 준비하는 학부생이 전공·보유 스킬·관심 직무를 입력하면,
 채용 공고 데이터를 근거로 **스킬 매칭 분석과 준비 방향**을 제시하는 AI 서비스입니다.
 
-- 🔗 **Live Demo**: (Render 배포 후 추가 예정)
+- 🔗 **Live Demo**: https://careerfit-ai-frontend-zgkd.onrender.com/
+- ⚙️ **Backend API (Swagger)**: https://careerfit-ai-q3nx.onrender.com/docs
+- Render 무료 플랜이라 15분간 접속이 없으면 슬립됩니다 — 첫 접속·분석이 깨어나는 데 최대 1분쯤 걸릴 수 있어요
 
 ## 핵심 기능
 - **RAG 기반 AI 커리어 분석**: ChromaDB에서 유사 공고 상위 3건을 검색해 근거로 주입하고, 출처(sources)와 함께 답변 (`/analyze`)
@@ -22,7 +24,7 @@
 | 임베딩·벡터 검색 | ChromaDB (기본 임베딩 all-MiniLM-L6-v2) |
 | 데이터 | Pandas, SQLite |
 | 프론트엔드 | React 19, Vite, Tailwind CSS |
-| 실행 환경 | Docker (백엔드·프론트엔드 각각 컨테이너화), Render 배포 준비 |
+| 실행 환경 | Docker (백엔드·프론트엔드 각각 컨테이너화) + Render 배포 |
 
 ## 아키텍처
 **서비스 흐름** — 분석 요청이 처리되는 경로:
@@ -179,7 +181,7 @@ docker run -p 10000:10000 careerfit-frontend
 - [x] 2일차: FastAPI 서버 구축 및 Gemini API 연결
 - [x] 3일차: 데이터 파이프라인 구축 (CSV 전처리 → SQLite 저장 → RAG 문서 변환)
 - [x] 4일차: ChromaDB 검색 + RAG 기반 /analyze + React UI
-- [ ] 5일차: Docker + 포트폴리오 완성 ← 진행 중 (백엔드·프론트 컨테이너화 완료, Render 배포·데모 URL 연결 남음)
+- [x] 5일차: Docker 컨테이너화 + Render 배포 완료
 
 > 일차별 상세 개발 일지는 [docs/DEVLOG.md](docs/DEVLOG.md) 참고
 

@@ -35,3 +35,6 @@ Thumbs.db
 .continue/config.yaml
 .continue/*.yaml
 .continue/*.json
+
+#개인 회고록
+RETROSPECTIVE.md
