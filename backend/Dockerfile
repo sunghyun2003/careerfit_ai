@@ -17,6 +17,17 @@ RUN pip install --no-cache-dir -r requirements.txt
 # .env 파일은 복사하지 않습니다 — docker run 시 환경변수로 주입
 COPY . .
 
+# 5-1. RAG 문서 생성
+# rag_documents.json은 재생성 가능한 산출물이라 git에 없으므로(.gitignore),
+# 컨테이너 빌드 시점에 jobs.csv에서 직접 만든다
+RUN python data/preprocess.py
+
+# 5-2. ChromaDB 웜업
+# 임베딩 모델 다운로드(79MB)와 문서 적재를 빌드 시점에 끝내둔다.
+# Render 무료 플랜은 슬립/재배포 때 디스크가 초기화되므로, 이걸 안 하면
+# 깨어난 뒤 첫 요청마다 모델을 다시 받느라 1분 이상 걸린다
+RUN python -c "from services.rag_service import get_or_create_collection; c = get_or_create_collection(); print('ChromaDB 준비 완료:', c.count(), '건')"
+
 # 6. 포트 선언
 # 컨테이너 내부에서 8000번 포트를 사용한다고 선언
 EXPOSE 8000
