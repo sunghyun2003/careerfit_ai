@@ -25,6 +25,7 @@
 | 데이터 | Pandas, SQLite |
 | 프론트엔드 | React 19, Vite, Tailwind CSS |
 | 실행 환경 | Docker (백엔드·프론트엔드 각각 컨테이너화) + Render 배포 |
+위 구성 요소는 모두 오픈소스입니다 (FastAPI·React·Vite·Tailwind CSS: MIT, ChromaDB·Docker: Apache-2.0, pandas: BSD-3-Clause, SQLite: Public Domain).
 
 ## 아키텍처
 **서비스 흐름** — 분석 요청이 처리되는 경로:
@@ -206,20 +207,6 @@ docker run -p 10000:10000 careerfit-frontend
 - 공모전 마감일 캘린더 연동
 - 공모전 데이터(competitions.csv) 검색 연동
 - 분석 결과 구조화(매칭·부족 스킬 필드) 및 결과 카드 확장
-
-## 사용한 오픈소스
-| 구성 요소 | 라이선스 |
-|---|---|
-| FastAPI | MIT |
-| React | MIT |
-| ChromaDB | Apache-2.0 |
-| SQLite | Public Domain |
-| pandas | BSD-3-Clause |
-| Docker | Apache-2.0 |
-| Ollama | MIT |
-
-## 라이선스
-이 프로젝트는 MIT 라이선스로 공개합니다. 자세한 내용은 LICENSE 파일을 참고하세요.
 
 ## Developer
 - **Name**: 성현 (Seonghyeon)
