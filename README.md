@@ -207,6 +207,20 @@ docker run -p 10000:10000 careerfit-frontend
 - 공모전 데이터(competitions.csv) 검색 연동
 - 분석 결과 구조화(매칭·부족 스킬 필드) 및 결과 카드 확장
 
+## 사용한 오픈소스
+| 구성 요소 | 라이선스 |
+|---|---|
+| FastAPI | MIT |
+| React | MIT |
+| ChromaDB | Apache-2.0 |
+| SQLite | Public Domain |
+| pandas | BSD-3-Clause |
+| Docker | Apache-2.0 |
+| Ollama | MIT |
+
+## 라이선스
+이 프로젝트는 MIT 라이선스로 공개합니다. 자세한 내용은 LICENSE 파일을 참고하세요.
+
 ## Developer
 - **Name**: 성현 (Seonghyeon)
 - **Role**: Backend / AI Service Development
